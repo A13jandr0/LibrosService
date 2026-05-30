@@ -1,0 +1,81 @@
+using LibrosService.Data;
+using LibrosService.DTOs;
+using LibrosService.Models;
+using Microsoft.EntityFrameworkCore;
+namespace LibrosService.Services;
+
+public class LibroService : ILibroService
+{
+    private readonly LibrosDbContext _context;
+    public LibroService(LibrosDbContext context) { _context = context; }
+
+    public async Task<List<Libro>> ObtenerTodosAsync() =>
+        await _context.Libros.Include(l => l.Autores).OrderBy(l => l.Titulo).ToListAsync();
+
+    public async Task<Libro?> ObtenerPorIdAsync(int id) =>
+        await _context.Libros.Include(l => l.Autores).FirstOrDefaultAsync(l => l.Id == id);
+
+    public async Task<Libro?> ObtenerPorIsbnAsync(string isbn) =>
+        await _context.Libros.Include(l => l.Autores).FirstOrDefaultAsync(l => l.ISBN == isbn);
+
+    public async Task<List<Libro>> BuscarAsync(string? titulo, string? autor, string? categoria)
+    {
+        var query = _context.Libros.Include(l => l.Autores).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(titulo)) query = query.Where(l => l.Titulo.Contains(titulo));
+        if (!string.IsNullOrWhiteSpace(autor)) query = query.Where(l => l.Autores.Any(a => a.Nombre.Contains(autor)));
+        if (!string.IsNullOrWhiteSpace(categoria)) query = query.Where(l => l.Categoria.Contains(categoria));
+        return await query.OrderBy(l => l.Titulo).ToListAsync();
+    }
+
+    public async Task<Libro> CrearAsync(CrearLibroDto dto)
+    {
+        var autores = await _context.Autores.Where(a => dto.AutorIds.Contains(a.Id)).ToListAsync();
+        if (autores.Count != dto.AutorIds.Distinct().Count())
+            throw new InvalidOperationException("Uno o más autores no existen.");
+        if (await _context.Libros.AnyAsync(l => l.ISBN == dto.ISBN))
+            throw new InvalidOperationException("Ya existe un libro con ese ISBN.");
+
+        var libro = new Libro
+        {
+            Titulo = dto.Titulo,
+            ISBN = dto.ISBN,
+            Categoria = dto.Categoria,
+            AnioPublicacion = dto.AnioPublicacion,
+            CantidadTotal = dto.CantidadTotal,
+            CantidadDisponible = dto.CantidadTotal,
+            Autores = autores
+        };
+        _context.Libros.Add(libro);
+        await _context.SaveChangesAsync();
+        return libro;
+    }
+
+    public async Task<bool> ActualizarAsync(int id, ActualizarLibroDto dto)
+    {
+        var libro = await _context.Libros.Include(l => l.Autores).FirstOrDefaultAsync(l => l.Id == id);
+        if (libro == null) return false;
+
+        var autores = await _context.Autores.Where(a => dto.AutorIds.Contains(a.Id)).ToListAsync();
+        if (autores.Count != dto.AutorIds.Distinct().Count())
+            throw new InvalidOperationException("Uno o más autores no existen.");
+        if (await _context.Libros.AnyAsync(l => l.ISBN == dto.ISBN && l.Id != id))
+            throw new InvalidOperationException("El ISBN ya está siendo usado por otro libro.");
+        if (dto.CantidadDisponible > dto.CantidadTotal)
+            throw new InvalidOperationException("La cantidad disponible no puede ser mayor que la total.");
+
+        libro.Titulo = dto.Titulo; libro.ISBN = dto.ISBN; libro.Categoria = dto.Categoria;
+        libro.AnioPublicacion = dto.AnioPublicacion; libro.CantidadTotal = dto.CantidadTotal;
+        libro.CantidadDisponible = dto.CantidadDisponible; libro.Autores = autores;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> EliminarAsync(int id)
+    {
+        var libro = await _context.Libros.FindAsync(id);
+        if (libro == null) return false;
+        _context.Libros.Remove(libro);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}

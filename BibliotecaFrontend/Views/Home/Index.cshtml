@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold">Sistema de Biblioteca</h1>
+        <p class="lead text-muted">Frontend MVC que consume el microservicio LibrosService</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body py-5">
+                    <div style="font-size: 3rem;"></div>
+                    <h4 class="mt-3">Autores</h4>
+                    <p class="text-muted">Consulta y registra autores del catálogo.</p>
+                    <a class="btn btn-primary px-4" asp-controller="Autores" asp-action="Index">Ver autores</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm text-center h-100">
+                <div class="card-body py-5">
+                    <div style="font-size: 3rem;"></div>
+                    <h4 class="mt-3">Libros</h4>
+                    <p class="text-muted">Busca, consulta y registra libros.</p>
+                    <a class="btn btn-success px-4" asp-controller="Libros" asp-action="Index">Ver libros</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

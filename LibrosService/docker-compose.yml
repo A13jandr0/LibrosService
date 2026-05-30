@@ -1,0 +1,35 @@
+services:
+  libros-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: libros-api
+    ports:
+      - "8082:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=LibrosDb;User Id=sa;Password=pumari14;TrustServerCertificate=True;Encrypt=False"
+    depends_on:
+      - sqlserver
+    networks:
+      - libros-net
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: libros-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "pumari14"
+    ports:
+      - "14333:1433"
+    volumes:
+      - libros-sql-data:/var/opt/mssql
+    networks:
+      - libros-net
+
+volumes:
+  libros-sql-data:
+
+networks:
+  libros-net:
+    driver: bridge

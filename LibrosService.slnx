@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BibliotecaFrontend/BibliotecaFrontend.csproj" />
+  <Project Path="LibrosService/LibrosService.csproj" />
+</Solution>

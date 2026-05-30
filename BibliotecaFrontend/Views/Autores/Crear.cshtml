@@ -1,0 +1,68 @@
+﻿@model BibliotecaFrontend.Models.CrearAutorViewModel
+
+@{
+    ViewData["Title"] = "Crear Autor";
+    var nacionalidades = new List<(string codigo, string bandera, string nombre)>
+    {
+        ("BO", "🇧🇴", "Bolivia"),
+        ("AR", "🇦🇷", "Argentina"),
+        ("BR", "🇧🇷", "Brasil"),
+        ("CL", "🇨🇱", "Chile"),
+        ("CO", "🇨🇴", "Colombia"),
+        ("PE", "🇵🇪", "Perú"),
+        ("UY", "🇺🇾", "Uruguay"),
+        ("PY", "🇵🇾", "Paraguay"),
+        ("EC", "🇪🇨", "Ecuador"),
+        ("VE", "🇻🇪", "Venezuela"),
+        ("MX", "🇲🇽", "México"),
+        ("US", "🇺🇸", "Estados Unidos"),
+        ("ES", "🇪🇸", "España"),
+        ("FR", "🇫🇷", "Francia"),
+        ("DE", "🇩🇪", "Alemania"),
+        ("IT", "🇮🇹", "Italia"),
+        ("GB", "🇬🇧", "Reino Unido"),
+        ("RU", "🇷🇺", "Rusia"),
+        ("CN", "🇨🇳", "China"),
+        ("JP", "🇯🇵", "Japón"),
+    };
+}
+
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Crear Autor</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Crear" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger" style="display:@(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label fw-semibold">Nombre completo</label>
+                    <input asp-for="Nombre" class="form-control" placeholder="Ej: Gabriel García Márquez" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Nacionalidad" class="form-label fw-semibold">Nacionalidad</label>
+                    <select asp-for="Nacionalidad" class="form-select">
+                        <option value="">— Seleccione un país —</option>
+                        @foreach (var (codigo, bandera, nombre) in nacionalidades)
+                        {
+                            <option value="@nombre">@bandera @nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="FechaNacimiento" class="form-label fw-semibold">Fecha de nacimiento</label>
+                    <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary px-4" type="submit">Guardar</button>
+                    <a class="btn btn-outline-secondary px-4" asp-action="Index">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
